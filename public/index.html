@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pre-Invitación · XV Años de Kerstyn Caomi</title>
+    <meta
+      name="description"
+      content="Pre-invitación virtual de los XV años de Kerstyn Caomi · 19 de enero del 2027. Toca el sello para desenrollar el pergamino y confirmar tu asistencia."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+    <button
+      type="button"
+      class="sound-toggle"
+      id="sound-toggle"
+      aria-label="Activar o silenciar sonido"
+      title="Sonido al abrir el pergamino"
+    >
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="sound-icon">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+
+    <main class="stage">
+      <header class="intro-caption" id="intro-caption">
+        <p class="intro-eyebrow" id="intro-eyebrow">Pre-Invitación · Reserva la Fecha</p>
+        <h1 class="intro-title" id="intro-title">Mis XV Años</h1>
+      </header>
+
+      <section class="scroll-wrapper is-closed" id="scroll-wrapper" aria-label="Pergamino de invitación">
+        <!-- Rodillo superior -->
+        <div class="scroll-roller top" aria-hidden="true">
+          <span class="roller-finial left"></span>
+          <span class="roller-band left"></span>
+          <span class="roller-band right"></span>
+          <span class="roller-finial right"></span>
+        </div>
+
+        <!-- Cierre con lazo y sello de lacre (estado enrollado) -->
+        <div class="scroll-clasp" id="scroll-clasp">
+          <span class="ribbon-half left" aria-hidden="true"></span>
+          <span class="ribbon-half right" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="wax-seal-btn"
+            id="open-seal-btn"
+            aria-label="Romper sello y abrir la invitación"
+          >
+            <span class="wax-seal">
+              <span class="wax-seal-text">XV</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Cuerpo desenrollable del pergamino -->
+        <div class="scroll-body" id="scroll-body" aria-hidden="true">
+          <div class="parchment-inner">
+            <div class="parchment-frame">
+              <!-- Esquinas ornamentales -->
+              <svg class="corner tl" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M2 30V6C2 3.8 3.8 2 6 2H30" stroke="currentColor" stroke-width="1.5" />
+                <path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1.2" />
+                <circle cx="8" cy="8" r="2" fill="currentColor" />
+              </svg>
+              <svg class="corner tr" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M2 30V6C2 3.8 3.8 2 6 2H30" stroke="currentColor" stroke-width="1.5" />
+                <path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1.2" />
+                <circle cx="8" cy="8" r="2" fill="currentColor" />
+              </svg>
+              <svg class="corner bl" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M2 30V6C2 3.8 3.8 2 6 2H30" stroke="currentColor" stroke-width="1.5" />
+                <path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1.2" />
+                <circle cx="8" cy="8" r="2" fill="currentColor" />
+              </svg>
+              <svg class="corner br" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M2 30V6C2 3.8 3.8 2 6 2H30" stroke="currentColor" stroke-width="1.5" />
+                <path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1.2" />
+                <circle cx="8" cy="8" r="2" fill="currentColor" />
+              </svg>
+
+              <!-- Presentación del evento -->
+              <div class="hero-header">
+                <svg class="crown-icon" viewBox="0 0 64 38" fill="none" aria-hidden="true">
+                  <path
+                    d="M6 30L10 12L23 22L32 6L41 22L54 12L58 30H6Z"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linejoin="round"
+                    fill="rgba(201,157,69,0.22)"
+                  />
+                  <circle cx="10" cy="10" r="2.5" fill="currentColor" />
+                  <circle cx="32" cy="4.5" r="3" fill="currentColor" />
+                  <circle cx="54" cy="10" r="2.5" fill="currentColor" />
+                  <path d="M8 34H56" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <p class="pre-tag" id="event-tag">Pre-Invitación · Reserva la Fecha</p>
+                <h2 class="hero-title" id="event-title">Mis XV Años</h2>
+                <p class="quince-name" id="quince-name">Kerstyn Caomi</p>
+              </div>
+
+              <div class="ornament-divider" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+                </svg>
+              </div>
+
+              <!-- Palabras de la pre-invitación -->
+              <div class="words-block">
+                <p class="words-lead" id="words-lead">
+                  Hay momentos en la vida que se vuelven inolvidables cuando se comparten con las
+                  personas que más queremos.
+                </p>
+                <p class="words-sub" id="words-sub">
+                  Muy pronto recibirás la invitación oficial con todos los detalles. Por ahora,
+                  completa esta breve encuesta para ir reservando tu lugar.
+                </p>
+                <p class="words-sign" id="words-sign">Con mucho cariño, Mirlen Espejo y Gavy Cosme</p>
+              </div>
+
+              <!-- Datos referenciales -->
+              <div class="meta-grid" aria-label="Datos del evento">
+                <div class="meta-item">
+                  <span class="meta-label">Fecha</span>
+                  <span class="meta-value" id="meta-fecha">19 de enero del 2027</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Lugar</span>
+                  <span class="meta-value" id="meta-lugar">Por confirmar</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Hora</span>
+                  <span class="meta-value" id="meta-hora">Por confirmar</span>
+                </div>
+              </div>
+
+              <!-- Encuesta de pre-confirmación -->
+              <div class="survey-header">
+                <h3 class="survey-title">Confirma tu Asistencia</h3>
+                <p class="survey-subtitle">
+                  Ayúdanos a organizarnos registrando tus datos y los de tus acompañantes.
+                </p>
+              </div>
+
+              <form class="rsvp-form" id="rsvp-form" novalidate>
+                <div class="field-group">
+                  <label class="field-label" for="nombre-completo">
+                    Nombre y apellidos <span class="req">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="nombre-completo"
+                    name="nombreCompleto"
+                    class="field-input"
+                    placeholder="Ej. María Fernanda Torres Quispe"
+                    required
+                    maxlength="140"
+                    autocomplete="name"
+                  />
+                </div>
+
+                <div class="field-group">
+                  <span class="field-label">
+                    ¿Asistirás al evento? <span class="req">*</span>
+                  </span>
+                  <div class="choice-grid" role="radiogroup" aria-label="¿Asistirás al evento?">
+                    <label class="choice-card" id="choice-yes">
+                      <input type="radio" name="asistira" value="si" />
+                      <span class="choice-icon" aria-hidden="true">✦</span>
+                      <span class="choice-text">Sí, asistiré</span>
+                      <span class="choice-sub">Reserva mi lugar</span>
+                    </label>
+                    <label class="choice-card" id="choice-no">
+                      <input type="radio" name="asistira" value="no" />
+                      <span class="choice-icon" aria-hidden="true">✉</span>
+                      <span class="choice-text">No podré asistir</span>
+                      <span class="choice-sub">Envío mis buenos deseos</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Bloque de acompañantes (se muestra al elegir Sí) -->
+                <div class="companions-box hidden" id="companions-box">
+                  <div class="stepper-row">
+                    <div>
+                      <span class="field-label" style="display: block">Acompañante(s)</span>
+                      <span style="font-size: 0.78rem; color: var(--ink-muted)">
+                        Además de ti, ¿cuántas personas irán?
+                      </span>
+                    </div>
+                    <div class="stepper" role="group" aria-label="Cantidad de acompañantes">
+                      <button type="button" class="stepper-btn" id="comp-minus" aria-label="Disminuir acompañantes">
+                        −
+                      </button>
+                      <span class="stepper-value" id="comp-count">0</span>
+                      <button type="button" class="stepper-btn" id="comp-plus" aria-label="Aumentar acompañantes">
+                        +
+                      </button>
+                    </div>
+                  </div>
+                  <div style="display: flex; justify-content: flex-end">
+                    <span class="total-pill" id="total-pill">Total de personas: 1 (solo tú)</span>
+                  </div>
+                  <div class="field-group companions-names hidden" id="companions-names-group">
+                    <label class="field-label" for="nombres-acompanantes">
+                      Nombre(s) de tu(s) acompañante(s)
+                    </label>
+                    <input
+                      type="text"
+                      id="nombres-acompanantes"
+                      name="nombresAcompanantes"
+                      class="field-input"
+                      placeholder="Ej. Juan Torres, Ana Torres"
+                      maxlength="400"
+                    />
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="whatsapp-numero">
+                    Número de WhatsApp <span class="req">*</span>
+                  </label>
+                  <div class="phone-row">
+                    <select id="whatsapp-codigo" class="field-select" aria-label="Código de país">
+                      <option value="+51">PE +51</option>
+                      <option value="+52">MX +52</option>
+                      <option value="+54">AR +54</option>
+                      <option value="+56">CL +56</option>
+                      <option value="+57">CO +57</option>
+                      <option value="+593">EC +593</option>
+                      <option value="+591">BO +591</option>
+                      <option value="+34">ES +34</option>
+                      <option value="+1">US +1</option>
+                    </select>
+                    <input
+                      type="tel"
+                      id="whatsapp-numero"
+                      name="whatsapp"
+                      class="field-input"
+                      placeholder="987 654 321"
+                      inputmode="tel"
+                      required
+                      maxlength="20"
+                      autocomplete="tel-national"
+                    />
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="mensaje-deseos">
+                    Mensaje para la quinceañera <span style="font-weight: 400">(opcional)</span>
+                  </label>
+                  <textarea
+                    id="mensaje-deseos"
+                    name="mensaje"
+                    class="field-textarea"
+                    placeholder="Déjale unas palabras o un buen deseo..."
+                    maxlength="500"
+                  ></textarea>
+                </div>
+
+                <p class="form-error hidden" id="form-error" role="alert"></p>
+
+                <button type="submit" class="submit-btn" id="submit-btn">
+                  Enviar confirmación
+                </button>
+              </form>
+
+              <!-- Confirmación enviada -->
+              <div class="success-panel hidden" id="success-panel" aria-live="polite">
+                <div class="success-seal" id="success-seal">✓</div>
+                <h3 class="success-title" id="success-title">¡Gracias por confirmar!</h3>
+                <p class="success-message" id="success-message">
+                  Tu respuesta quedó registrada correctamente.
+                </p>
+                <div class="success-summary" id="success-summary"></div>
+                <p class="demo-badge hidden" id="demo-badge">
+                  Nota: El servidor de base de datos no está conectado desde este enlace, así que
+                  esta respuesta se guardó temporalmente en este navegador como vista previa.
+                </p>
+                <button type="button" class="secondary-btn" id="new-response-btn">
+                  Registrar otra persona
+                </button>
+              </div>
+
+              <!-- Pie dentro del pergamino -->
+              <div class="parchment-footer">
+                <button type="button" class="text-link" id="reroll-btn">
+                  ↑ Volver a enrollar el pergamino
+                </button>
+                <a href="admin.html" class="text-link">Acceso organizadores →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rodillo inferior -->
+        <div class="scroll-roller bottom" aria-hidden="true">
+          <span class="roller-finial left"></span>
+          <span class="roller-band left"></span>
+          <span class="roller-band right"></span>
+          <span class="roller-finial right"></span>
+        </div>
+      </section>
+
+      <div class="open-hint" id="open-hint">
+        <span>Toca el sello de lacre para desenrollar tu invitación</span>
+        <button type="button" class="open-hint-cta" id="open-hint-btn">Abrir pergamino</button>
+      </div>
+
+      <footer class="site-footer">
+        <a href="admin.html">Panel de invitados y exportación a Excel</a>
+      </footer>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

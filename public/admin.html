@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel de Invitados · XV Años</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body>
+    <div class="admin-shell">
+      <header class="topbar">
+        <div>
+          <h1>Panel de Confirmaciones · XV Años</h1>
+          <p class="topbar-sub">Lista en tiempo real desde MongoDB con exportación a Excel (.xlsx)</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="badge-status" id="db-badge">
+            <span class="badge-dot" id="db-dot"></span>
+            <span id="db-text">Verificando conexión...</span>
+          </span>
+          <a href="index.html" class="btn btn-outline-light">← Ver invitación</a>
+          <button type="button" class="btn btn-outline-light hidden" id="logout-btn">
+            Salir
+          </button>
+        </div>
+      </header>
+
+      <!-- Pantalla de clave de organizador -->
+      <section class="card auth-card" id="auth-section">
+        <h2>Acceso Organizadores</h2>
+        <p>
+          Ingresa la clave de organizador (configurada en <code>.env</code> como
+          <code>ADMIN_KEY</code>) para ver las confirmaciones y descargar el Excel.
+        </p>
+        <form class="auth-form" id="auth-form">
+          <input
+            type="password"
+            id="admin-key-input"
+            class="input"
+            placeholder="Clave de organizador"
+            required
+            autocomplete="current-password"
+          />
+          <p class="error-msg hidden" id="auth-error"></p>
+          <button type="submit" class="btn btn-burgundy">Entrar al panel</button>
+        </form>
+        <button
+          type="button"
+          class="btn btn-outline-light hidden"
+          id="open-demo-btn"
+          style="width: 100%; margin-top: 0.75rem; color: #6e1a2b; border-color: rgba(110, 26, 43, 0.35)"
+        >
+          Ver respuestas guardadas en este navegador (demo)
+        </button>
+        <p class="hint-box">
+          Clave inicial por defecto en local: <strong>xv2026</strong>. Cámbiala en tu archivo
+          <code>.env</code> antes de publicar en internet.
+        </p>
+      </section>
+
+      <!-- Dashboard principal -->
+      <main class="hidden" id="dashboard-section">
+        <section class="stats-grid" aria-label="Resumen de asistencia">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">Respuestas</div>
+          </div>
+          <div class="stat-card ok">
+            <div class="stat-value" id="stat-yes">0</div>
+            <div class="stat-label">Sí asisten</div>
+          </div>
+          <div class="stat-card no">
+            <div class="stat-value" id="stat-no">0</div>
+            <div class="stat-label">No asisten</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-companions">0</div>
+            <div class="stat-label">Acompañantes</div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-value" id="stat-people">0</div>
+            <div class="stat-label">Total personas</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="demo-warning hidden" id="demo-warning">
+            <strong>Modo vista previa local:</strong> No se detectó conexión al servidor con
+            MongoDB, así que estás viendo las respuestas guardadas en este navegador. Al exportar se
+            descargará un archivo compatible con Excel (<code>.csv</code>). Cuando conectes el
+            servidor y MongoDB, la descarga será un Excel completo (<code>.xlsx</code>) con formato.
+          </div>
+
+          <div class="toolbar">
+            <div class="search-wrap">
+              <input
+                type="search"
+                id="search-input"
+                class="input"
+                placeholder="Buscar por nombre, acompañante o WhatsApp..."
+              />
+            </div>
+
+            <div class="filter-group" role="tablist" aria-label="Filtrar por asistencia">
+              <button type="button" class="filter-btn active" data-filter="all">Todos</button>
+              <button type="button" class="filter-btn" data-filter="yes">Sí asisten</button>
+              <button type="button" class="filter-btn" data-filter="no">No asisten</button>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
+              <button type="button" class="btn btn-burgundy" id="refresh-btn">Actualizar</button>
+              <button type="button" class="btn btn-excel" id="export-excel-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Exportar a Excel
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre y Apellidos</th>
+                  <th>Estado</th>
+                  <th>Acompañantes</th>
+                  <th>Total</th>
+                  <th>WhatsApp</th>
+                  <th>Mensaje</th>
+                  <th>Fecha</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="table-body"></tbody>
+            </table>
+            <div class="empty-state hidden" id="empty-state">
+              Todavía no hay confirmaciones que coincidan con el filtro.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/admin.js"></script>
+  </body>
+</html>
