@@ -22,7 +22,7 @@ window.INVITACION_CONFIG = {
   // Ejemplo cuando lo subas a Render o Railway:
   // backendUrl: 'https://tu-invitacion-xv.onrender.com'
   // Mientras esté vacío '', si abres desde localhost usará tu servidor local automáticamente.
-  backendUrl: '',
+  backendUrl: 'https://pre-invitacion-xv.onrender.com',
 
   // Código de país por defecto en el campo de WhatsApp
   codigoPaisPorDefecto: '+51',
