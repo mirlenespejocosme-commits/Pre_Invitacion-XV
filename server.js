@@ -199,7 +199,6 @@ app.get('/api/exportar-excel', requireAdmin, async (req, res) => {
       { header: '¿Asistirá?', key: 'asistiraTexto', width: 14 },
       { header: 'Cant. Acompañantes', key: 'cantidadAcompanantes', width: 20 },
       { header: 'Total Personas', key: 'totalPersonas', width: 15 },
-      { header: 'Nombres de Acompañantes', key: 'nombresAcompanantes', width: 36 },
       { header: 'WhatsApp', key: 'whatsapp', width: 20 },
       { header: 'Mensaje', key: 'mensaje', width: 40 },
       { header: 'Fecha de Registro', key: 'fecha', width: 22 },
@@ -238,7 +237,6 @@ app.get('/api/exportar-excel', requireAdmin, async (req, res) => {
         asistiraTexto: r.asistira ? 'Sí asistirá' : 'No asistirá',
         cantidadAcompanantes: r.asistira ? Number(r.cantidadAcompanantes) || 0 : 0,
         totalPersonas: totalFila,
-        nombresAcompanantes: r.nombresAcompanantes || '-',
         whatsapp: r.whatsapp,
         mensaje: r.mensaje || '-',
         fecha,
@@ -253,7 +251,7 @@ app.get('/api/exportar-excel', requireAdmin, async (req, res) => {
         };
         cell.alignment = {
           vertical: 'middle',
-          horizontal: [1, 3, 4, 5, 9].includes(colNumber) ? 'center' : 'left',
+          horizontal: [1, 3, 4, 5, 8].includes(colNumber) ? 'center' : 'left',
           wrapText: true,
         };
         cell.border = {
@@ -277,7 +275,6 @@ app.get('/api/exportar-excel', requireAdmin, async (req, res) => {
       asistiraTexto: `${resumen.confirmados} sí / ${resumen.noAsisten} no`,
       cantidadAcompanantes: resumen.totalAcompanantes,
       totalPersonas: resumen.totalPersonas,
-      nombresAcompanantes: '',
       whatsapp: '',
       mensaje: '',
       fecha: '',

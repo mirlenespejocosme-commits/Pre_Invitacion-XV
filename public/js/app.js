@@ -10,6 +10,8 @@
   const openHintBtn = document.getElementById('open-hint-btn');
   const introCaption = document.getElementById('intro-caption');
   const rerollBtn = document.getElementById('reroll-btn');
+  const noticeModal = document.getElementById('notice-modal');
+  const noticeCloseBtn = document.getElementById('notice-close-btn');
   const soundToggle = document.getElementById('sound-toggle');
   const soundIcon = document.getElementById('sound-icon');
 
@@ -22,8 +24,6 @@
   const compPlus = document.getElementById('comp-plus');
   const compCountEl = document.getElementById('comp-count');
   const totalPill = document.getElementById('total-pill');
-  const companionsNamesGroup = document.getElementById('companions-names-group');
-  const nombresAcompanantesInput = document.getElementById('nombres-acompanantes');
   const whatsappCodigo = document.getElementById('whatsapp-codigo');
   const whatsappNumero = document.getElementById('whatsapp-numero');
   const mensajeInput = document.getElementById('mensaje-deseos');
@@ -60,6 +60,8 @@
     setText('meta-fecha', cfg.fechaTexto);
     setText('meta-lugar', cfg.lugarTexto);
     setText('meta-hora', cfg.horaTexto);
+    setText('notice-title', cfg.avisoTitulo);
+    setText('notice-text', cfg.avisoMensaje);
     if (cfg.codigoPaisPorDefecto && whatsappCodigo) {
       whatsappCodigo.value = cfg.codigoPaisPorDefecto;
     }
@@ -161,7 +163,6 @@
       cantidadAcompanantes === 0
         ? 'Total de personas: 1 (solo tú)'
         : `Total de personas: ${total} (tú + ${cantidadAcompanantes})`;
-    companionsNamesGroup.classList.toggle('hidden', cantidadAcompanantes === 0);
   }
 
   function updateAttendanceChoice(value) {
@@ -233,11 +234,6 @@
       rows.push(
         `<div><strong>Acompañantes:</strong> ${payload.cantidadAcompanantes} (Total: ${total} persona${total === 1 ? '' : 's'})</div>`
       );
-      if (payload.nombresAcompanantes) {
-        rows.push(
-          `<div><strong>Nombres:</strong> ${escapeHtml(payload.nombresAcompanantes)}</div>`
-        );
-      }
     }
     rows.push(`<div><strong>WhatsApp:</strong> ${escapeHtml(payload.whatsapp)}</div>`);
     if (payload.mensaje) {
@@ -278,10 +274,6 @@
       nombreCompleto,
       asistira: asistenciaSeleccionada,
       cantidadAcompanantes: asistenciaSeleccionada ? cantidadAcompanantes : 0,
-      nombresAcompanantes:
-        asistenciaSeleccionada && cantidadAcompanantes > 0
-          ? nombresAcompanantesInput.value.trim()
-          : '',
       whatsapp: whatsappCompleto,
       mensaje: mensajeInput.value.trim(),
     };
@@ -386,7 +378,7 @@
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(244, 211, 132, ${p.a})`;
+        ctx.fillStyle = `rgba(255, 248, 224, ${p.a})`;
         ctx.fill();
       });
       requestAnimationFrame(animate);
@@ -399,6 +391,26 @@
   refreshCompanionsUI();
   updateSoundIcon();
   initParticles();
+
+  // Cierre del aviso inicial
+  function closeNotice() {
+    if (!noticeModal) return;
+    noticeModal.classList.add('hidden');
+  }
+
+  if (noticeCloseBtn) {
+    noticeCloseBtn.addEventListener('click', closeNotice);
+  }
+  if (noticeModal) {
+    noticeModal.addEventListener('click', (e) => {
+      if (e.target === noticeModal) closeNotice();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !noticeModal.classList.contains('hidden')) {
+        closeNotice();
+      }
+    });
+  }
 
   openSealBtn.addEventListener('click', openScroll);
   openHintBtn.addEventListener('click', openScroll);

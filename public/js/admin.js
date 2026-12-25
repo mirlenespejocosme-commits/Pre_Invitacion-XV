@@ -79,12 +79,7 @@
       if (currentFilter === 'yes' && !r.asistira) return false;
       if (currentFilter === 'no' && r.asistira) return false;
       if (!q) return true;
-      const haystack = [
-        r.nombreCompleto,
-        r.nombresAcompanantes,
-        r.whatsapp,
-        r.mensaje,
-      ]
+      const haystack = [r.nombreCompleto, r.whatsapp, r.mensaje]
         .join(' ')
         .toLowerCase();
       return haystack.includes(q);
@@ -105,7 +100,7 @@
         const waHref = digits ? `https://wa.me/${digits}` : '#';
         const compDetail =
           r.asistira && cant > 0
-            ? `<strong>${cant}</strong>${r.nombresAcompanantes ? `<div class="muted">${escapeHtml(r.nombresAcompanantes)}</div>` : ''}`
+            ? `<strong>${cant}</strong>`
             : r.asistira
               ? '<span class="muted">0 (solo/a)</span>'
               : '<span class="muted">-</span>';
@@ -266,7 +261,6 @@
       '¿Asistirá?',
       'Cant. Acompañantes',
       'Total Personas',
-      'Nombres Acompañantes',
       'WhatsApp',
       'Mensaje',
       'Fecha',
@@ -280,7 +274,6 @@
         r.asistira ? 'Sí asistirá' : 'No asistirá',
         cant,
         total,
-        r.nombresAcompanantes || '',
         r.whatsapp,
         r.mensaje || '',
         formatDate(r.createdAt),

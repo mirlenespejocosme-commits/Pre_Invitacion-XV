@@ -24,6 +24,11 @@ window.INVITACION_CONFIG = {
   // Mientras esté vacío '', si abres desde localhost usará tu servidor local automáticamente.
   backendUrl: 'https://pre-invitacion-xv.onrender.com',
 
+  // Aviso importante que aparece al entrar al enlace
+  avisoTitulo: 'IMPORTANTE',
+  avisoMensaje:
+    'Por favor, lea y rellene la encuesta que tiene la siguiente pre-invitación dentro de las 24 horas siguientes. De esta manera nos ayudarás a organizarnos bien y que su experiencia sea la mejor. Gracias.',
+
   // Código de país por defecto en el campo de WhatsApp
   codigoPaisPorDefecto: '+51',
 };

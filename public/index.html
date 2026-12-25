@@ -19,6 +19,26 @@
   <body>
     <canvas id="particles-canvas" aria-hidden="true"></canvas>
 
+    <!-- Aviso importante al ingresar -->
+    <div
+      class="notice-overlay"
+      id="notice-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notice-title"
+    >
+      <div class="notice-card">
+        <div class="notice-icon" aria-hidden="true">✦</div>
+        <h2 class="notice-title" id="notice-title">IMPORTANTE</h2>
+        <p class="notice-text" id="notice-text">
+          Por favor, lea y rellene la encuesta que tiene la siguiente pre-invitación dentro de las
+          24 horas siguientes. De esta manera nos ayudarás a organizarnos bien y que su experiencia
+          sea la mejor. Gracias.
+        </p>
+        <button type="button" class="notice-btn" id="notice-close-btn">Entendido</button>
+      </div>
+    </div>
+
     <button
       type="button"
       class="sound-toggle"
@@ -211,19 +231,6 @@
                   </div>
                   <div style="display: flex; justify-content: flex-end">
                     <span class="total-pill" id="total-pill">Total de personas: 1 (solo tú)</span>
-                  </div>
-                  <div class="field-group companions-names hidden" id="companions-names-group">
-                    <label class="field-label" for="nombres-acompanantes">
-                      Nombre(s) de tu(s) acompañante(s)
-                    </label>
-                    <input
-                      type="text"
-                      id="nombres-acompanantes"
-                      name="nombresAcompanantes"
-                      class="field-input"
-                      placeholder="Ej. Juan Torres, Ana Torres"
-                      maxlength="400"
-                    />
                   </div>
                 </div>
 
