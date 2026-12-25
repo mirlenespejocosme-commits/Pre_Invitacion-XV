@@ -4,7 +4,7 @@
  */
 window.INVITACION_CONFIG = {
   // Datos principales de la quinceañera y el evento
-  etiquetaSuperior: 'Pre-Invitación · Reserva la Fecha',
+  etiquetaSuperior: 'Pre-Invitación · A Poco del Gran Dia',
   tituloPrincipal: 'Mis XV Años',
   nombreQuinceanera: 'Kerstyn Caomi',
   palabrasPrincipales:
