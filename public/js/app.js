@@ -14,6 +14,7 @@
   const noticeCloseBtn = document.getElementById('notice-close-btn');
   const soundToggle = document.getElementById('sound-toggle');
   const soundIcon = document.getElementById('sound-icon');
+  const bgMusic = document.getElementById('bg-music');
 
   const form = document.getElementById('rsvp-form');
   const nombreInput = document.getElementById('nombre-completo');
@@ -38,7 +39,8 @@
   const demoBadge = document.getElementById('demo-badge');
   const newResponseBtn = document.getElementById('new-response-btn');
 
-  let soundEnabled = true;
+  let soundEnabled = false;
+  let userMuted = false;
   let isOpen = false;
   let cantidadAcompanantes = 0;
   let asistenciaSeleccionada = null; // true | false | null
@@ -70,29 +72,32 @@
     }
   }
 
-  // Sonido suave de arpa al abrir el pergamino (Web Audio API)
-  function playChime() {
-    if (!soundEnabled) return;
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.085);
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime + idx * 0.085);
-        gain.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + idx * 0.085 + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.085 + 0.9);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + idx * 0.085);
-        osc.stop(ctx.currentTime + idx * 0.085 + 0.95);
+  // Música de fondo controlada desde la bocina
+  function startMusic() {
+    if (!bgMusic || userMuted) return;
+    bgMusic.volume = 0.5;
+    bgMusic
+      .play()
+      .then(() => {
+        soundEnabled = true;
+        updateSoundIcon();
+      })
+      .catch(() => {
+        soundEnabled = false;
+        updateSoundIcon();
       });
-    } catch {
-      // Silencioso si el navegador bloquea el audio
+  }
+
+  function toggleMusic() {
+    if (!bgMusic) return;
+    if (bgMusic.paused) {
+      userMuted = false;
+      startMusic();
+    } else {
+      userMuted = true;
+      bgMusic.pause();
+      soundEnabled = false;
+      updateSoundIcon();
     }
   }
 
@@ -107,7 +112,7 @@
   function openScroll() {
     if (isOpen) return;
     isOpen = true;
-    playChime();
+    startMusic();
 
     scrollWrapper.classList.remove('is-closed');
     scrollWrapper.classList.add('is-opening');
@@ -416,10 +421,7 @@
   openHintBtn.addEventListener('click', openScroll);
   rerollBtn.addEventListener('click', closeScroll);
 
-  soundToggle.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    updateSoundIcon();
-  });
+  soundToggle.addEventListener('click', toggleMusic);
 
   choiceYes.addEventListener('click', () => updateAttendanceChoice(true));
   choiceNo.addEventListener('click', () => updateAttendanceChoice(false));
