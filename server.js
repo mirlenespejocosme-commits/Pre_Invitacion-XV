@@ -54,13 +54,106 @@ function calcularResumen(registros) {
   };
 }
 
-function sanitizarTelefono(raw) {
-  return String(raw || '').replace(/[^\d+\s()-]/g, '').trim();
+function normalizarNombre(raw) {
+  return String(raw || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-function esCeldaValida(valor) {
-  const limpio = String(valor || '').replace(/\D/g, '');
-  return limpio.length >= 7 && limpio.length <= 15;
+function soloDigitos(raw) {
+  return String(raw || '').replace(/\D/g, '');
+}
+
+const PHONE_RULES = {
+  '+51': {
+    pais: 'Perú',
+    regex: /^9\d{8}$/,
+    error: 'En Perú (+51), el número debe tener 9 dígitos y empezar con 9 (ej. 987654321).',
+  },
+  '+52': {
+    pais: 'México',
+    regex: /^\d{10}$/,
+    error: 'En México (+52), el número debe tener 10 dígitos.',
+  },
+  '+54': {
+    pais: 'Argentina',
+    regex: /^\d{10,11}$/,
+    error: 'En Argentina (+54), el número debe tener 10 u 11 dígitos.',
+  },
+  '+56': {
+    pais: 'Chile',
+    regex: /^9\d{8}$/,
+    error: 'En Chile (+56), el número debe tener 9 dígitos y empezar con 9.',
+  },
+  '+57': {
+    pais: 'Colombia',
+    regex: /^3\d{9}$/,
+    error: 'En Colombia (+57), el número debe tener 10 dígitos y empezar con 3.',
+  },
+  '+593': {
+    pais: 'Ecuador',
+    regex: /^(9\d{8}|09\d{8})$/,
+    error: 'En Ecuador (+593), el número debe tener 9 dígitos y empezar con 9.',
+  },
+  '+591': {
+    pais: 'Bolivia',
+    regex: /^[67]\d{7}$/,
+    error: 'En Bolivia (+591), el número debe tener 8 dígitos y empezar con 6 o 7.',
+  },
+  '+34': {
+    pais: 'España',
+    regex: /^[67]\d{8}$/,
+    error: 'En España (+34), el número debe tener 9 dígitos y empezar con 6 o 7.',
+  },
+  '+1': {
+    pais: 'EE. UU. / Canadá',
+    regex: /^\d{10}$/,
+    error: 'En EE. UU. / Canadá (+1), el número debe tener 10 dígitos.',
+  },
+};
+
+function validarYNormalizarWhatsapp(rawWhatsapp, rawCodigo) {
+  const texto = String(rawWhatsapp || '').trim();
+  let codigo = String(rawCodigo || '').trim();
+  let localDigits = '';
+
+  if (codigo && PHONE_RULES[codigo]) {
+    const rawDigits = soloDigitos(texto);
+    const codeDigits = soloDigitos(codigo);
+    localDigits = rawDigits.startsWith(codeDigits) && rawDigits.length > codeDigits.length + 7
+      ? rawDigits.slice(codeDigits.length)
+      : rawDigits;
+  } else {
+    const match = texto.match(/^(\+\d{1,3})\s*(.*)$/);
+    if (match && PHONE_RULES[match[1]]) {
+      codigo = match[1];
+      localDigits = soloDigitos(match[2]);
+    } else {
+      const allDigits = soloDigitos(texto);
+      if (allDigits.length < 7 || allDigits.length > 15) {
+        return { error: 'Por favor ingresa un número de WhatsApp válido.' };
+      }
+      return {
+        whatsapp: texto.replace(/[^\d+\s()-]/g, '').trim(),
+        whatsappNorm: allDigits,
+      };
+    }
+  }
+
+  const rule = PHONE_RULES[codigo];
+  if (!rule.regex.test(localDigits)) {
+    return { error: rule.error };
+  }
+
+  // En Ecuador, 09XXXXXXXX y 9XXXXXXXX son el mismo número
+  const localNorm = codigo === '+593' ? localDigits.replace(/^0/, '') : localDigits;
+  return {
+    whatsapp: `${codigo} ${localNorm}`,
+    whatsappNorm: `${soloDigitos(codigo)}${localNorm}`,
+  };
 }
 
 // Estado del servidor y la conexión con MongoDB
@@ -83,9 +176,8 @@ app.post('/api/confirmaciones', async (req, res) => {
       });
     }
 
-    const nombreCompleto = String(req.body.nombreCompleto || '').trim();
+    const nombreCompleto = String(req.body.nombreCompleto || '').replace(/\s+/g, ' ').trim();
     const asistira = req.body.asistira;
-    const whatsapp = sanitizarTelefono(req.body.whatsapp);
     const mensaje = String(req.body.mensaje || '').trim();
 
     if (!nombreCompleto || nombreCompleto.length < 3) {
@@ -100,9 +192,39 @@ app.post('/api/confirmaciones', async (req, res) => {
       });
     }
 
-    if (!esCeldaValida(whatsapp)) {
-      return res.status(400).json({
-        error: 'Por favor ingresa un número de WhatsApp válido.',
+    const phoneResult = validarYNormalizarWhatsapp(req.body.whatsapp, req.body.codigoPais);
+    if (phoneResult.error) {
+      return res.status(400).json({ error: phoneResult.error });
+    }
+
+    const { whatsapp, whatsappNorm } = phoneResult;
+    const nombreNorm = normalizarNombre(nombreCompleto);
+
+    // Verificar duplicados incluyendo registros antiguos sin campos normalizados
+    const existentes = await Confirmacion.find(
+      {},
+      { nombreCompleto: 1, whatsapp: 1, nombreNorm: 1, whatsappNorm: 1 }
+    ).lean();
+
+    const dupWhatsapp = existentes.find((r) => {
+      const rTelNorm = r.whatsappNorm || soloDigitos(r.whatsapp);
+      return rTelNorm && rTelNorm === whatsappNorm;
+    });
+    if (dupWhatsapp) {
+      return res.status(409).json({
+        error:
+          'Este número de WhatsApp ya registró una confirmación. Si necesitas cambiar un dato, contáctanos.',
+      });
+    }
+
+    const dupNombre = existentes.find((r) => {
+      const rNomNorm = r.nombreNorm || normalizarNombre(r.nombreCompleto);
+      return rNomNorm && rNomNorm === nombreNorm;
+    });
+    if (dupNombre) {
+      return res.status(409).json({
+        error:
+          'Ya existe una confirmación registrada con este nombre y apellidos. Si necesitas cambiar un dato, contáctanos.',
       });
     }
 
@@ -116,10 +238,12 @@ app.post('/api/confirmaciones', async (req, res) => {
 
     const doc = await Confirmacion.create({
       nombreCompleto,
+      nombreNorm,
       asistira,
       cantidadAcompanantes,
       nombresAcompanantes,
       whatsapp,
+      whatsappNorm,
       mensaje,
       origen: 'pre-invitacion',
     });
@@ -132,6 +256,12 @@ app.post('/api/confirmaciones', async (req, res) => {
       registro: doc,
     });
   } catch (err) {
+    if (err && err.code === 11000) {
+      return res.status(409).json({
+        error:
+          'Esta persona o número de WhatsApp ya registró una confirmación anteriormente.',
+      });
+    }
     console.error('Error al guardar confirmación:', err);
     return res.status(500).json({
       error: err.name === 'ValidationError' ? err.message : 'No se pudo guardar la confirmación.',

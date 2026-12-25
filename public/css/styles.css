@@ -986,6 +986,12 @@ body {
   gap: 0.6rem;
 }
 
+.field-hint {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin-top: 0.1rem;
+}
+
 /* Mensaje de error inline */
 .form-error {
   font-size: 0.84rem;

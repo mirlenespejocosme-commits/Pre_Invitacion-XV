@@ -30,6 +30,20 @@ const confirmacionSchema = new mongoose.Schema(
       trim: true,
       maxlength: [30, 'El número de WhatsApp es demasiado largo'],
     },
+    nombreNorm: {
+      type: String,
+      trim: true,
+      index: true,
+      unique: true,
+      sparse: true,
+    },
+    whatsappNorm: {
+      type: String,
+      trim: true,
+      index: true,
+      unique: true,
+      sparse: true,
+    },
     mensaje: {
       type: String,
       default: '',

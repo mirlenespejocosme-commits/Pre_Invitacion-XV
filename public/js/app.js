@@ -27,6 +27,7 @@
   const totalPill = document.getElementById('total-pill');
   const whatsappCodigo = document.getElementById('whatsapp-codigo');
   const whatsappNumero = document.getElementById('whatsapp-numero');
+  const whatsappHint = document.getElementById('whatsapp-hint');
   const mensajeInput = document.getElementById('mensaje-deseos');
   const formError = document.getElementById('form-error');
   const submitBtn = document.getElementById('submit-btn');
@@ -188,9 +189,101 @@
     formError.classList.add('hidden');
   }
 
+  const PHONE_RULES = {
+    '+51': {
+      regex: /^9\d{8}$/,
+      maxLen: 9,
+      placeholder: '987654321',
+      hint: 'Perú (+51): 9 dígitos empezando con 9 (ej. 987654321).',
+      error: 'En Perú (+51), el número debe tener 9 dígitos y empezar con 9 (ej. 987654321).',
+    },
+    '+52': {
+      regex: /^\d{10}$/,
+      maxLen: 10,
+      placeholder: '5512345678',
+      hint: 'México (+52): 10 dígitos (ej. 5512345678).',
+      error: 'En México (+52), el número debe tener 10 dígitos.',
+    },
+    '+54': {
+      regex: /^\d{10,11}$/,
+      maxLen: 11,
+      placeholder: '91123456789',
+      hint: 'Argentina (+54): 10 u 11 dígitos.',
+      error: 'En Argentina (+54), el número debe tener 10 u 11 dígitos.',
+    },
+    '+56': {
+      regex: /^9\d{8}$/,
+      maxLen: 9,
+      placeholder: '987654321',
+      hint: 'Chile (+56): 9 dígitos empezando con 9.',
+      error: 'En Chile (+56), el número debe tener 9 dígitos y empezar con 9.',
+    },
+    '+57': {
+      regex: /^3\d{9}$/,
+      maxLen: 10,
+      placeholder: '3001234567',
+      hint: 'Colombia (+57): 10 dígitos empezando con 3.',
+      error: 'En Colombia (+57), el número debe tener 10 dígitos y empezar con 3.',
+    },
+    '+593': {
+      regex: /^(9\d{8}|09\d{8})$/,
+      maxLen: 10,
+      placeholder: '987654321',
+      hint: 'Ecuador (+593): 9 dígitos empezando con 9.',
+      error: 'En Ecuador (+593), el número debe tener 9 dígitos y empezar con 9.',
+    },
+    '+591': {
+      regex: /^[67]\d{7}$/,
+      maxLen: 8,
+      placeholder: '71234567',
+      hint: 'Bolivia (+591): 8 dígitos empezando con 6 o 7.',
+      error: 'En Bolivia (+591), el número debe tener 8 dígitos y empezar con 6 o 7.',
+    },
+    '+34': {
+      regex: /^[67]\d{8}$/,
+      maxLen: 9,
+      placeholder: '612345678',
+      hint: 'España (+34): 9 dígitos empezando con 6 o 7.',
+      error: 'En España (+34), el número debe tener 9 dígitos y empezar con 6 o 7.',
+    },
+    '+1': {
+      regex: /^\d{10}$/,
+      maxLen: 10,
+      placeholder: '3055551234',
+      hint: 'EE. UU. / Canadá (+1): 10 dígitos.',
+      error: 'En EE. UU. / Canadá (+1), el número debe tener 10 dígitos.',
+    },
+  };
+
+  function normalizarNombre(raw) {
+    return String(raw || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function updatePhoneRuleUI() {
+    const rule = PHONE_RULES[whatsappCodigo.value] || PHONE_RULES['+51'];
+    whatsappNumero.maxLength = rule.maxLen;
+    whatsappNumero.placeholder = rule.placeholder;
+    if (whatsappHint) whatsappHint.textContent = rule.hint;
+    const solo = whatsappNumero.value.replace(/\D/g, '').slice(0, rule.maxLen);
+    if (whatsappNumero.value !== solo) whatsappNumero.value = solo;
+  }
+
+  function getDemoList() {
+    try {
+      return JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
   function saveDemoLocal(payload) {
     try {
-      const prev = JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || '[]');
+      const prev = getDemoList();
       const item = {
         ...payload,
         _id: `demo-${Date.now()}`,
@@ -253,10 +346,14 @@
     event.preventDefault();
     clearError();
 
-    const nombreCompleto = nombreInput.value.trim();
-    const numeroRaw = whatsappNumero.value.trim();
-    const numeroDigits = numeroRaw.replace(/\D/g, '');
-    const whatsappCompleto = `${whatsappCodigo.value} ${numeroRaw}`.trim();
+    const nombreCompleto = nombreInput.value.replace(/\s+/g, ' ').trim();
+    const codigoPais = whatsappCodigo.value;
+    const numeroDigits = whatsappNumero.value.replace(/\D/g, '');
+    const rule = PHONE_RULES[codigoPais] || PHONE_RULES['+51'];
+    const localNorm = codigoPais === '+593' ? numeroDigits.replace(/^0/, '') : numeroDigits;
+    const whatsappCompleto = `${codigoPais} ${localNorm}`.trim();
+    const whatsappNorm = `${codigoPais.replace(/\D/g, '')}${localNorm}`;
+    const nombreNorm = normalizarNombre(nombreCompleto);
 
     if (nombreCompleto.length < 3) {
       showError('Por favor escribe tu nombre y apellidos.');
@@ -269,8 +366,8 @@
       return;
     }
 
-    if (numeroDigits.length < 7 || numeroDigits.length > 14) {
-      showError('Por favor ingresa un número de WhatsApp válido.');
+    if (!rule.regex.test(numeroDigits)) {
+      showError(rule.error);
       whatsappNumero.focus();
       return;
     }
@@ -279,6 +376,7 @@
       nombreCompleto,
       asistira: asistenciaSeleccionada,
       cantidadAcompanantes: asistenciaSeleccionada ? cantidadAcompanantes : 0,
+      codigoPais,
       whatsapp: whatsappCompleto,
       mensaje: mensajeInput.value.trim(),
     };
@@ -289,6 +387,19 @@
 
     // Si está en GitHub Pages sin backendUrl configurado, guarda en vista previa local
     if (apiBase === null) {
+      const demoList = getDemoList();
+      if (demoList.some((r) => String(r.whatsapp || '').replace(/\D/g, '') === whatsappNorm)) {
+        showError('Este número de WhatsApp ya registró una confirmación.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Enviar confirmación';
+        return;
+      }
+      if (demoList.some((r) => normalizarNombre(r.nombreCompleto) === nombreNorm)) {
+        showError('Ya existe una confirmación registrada con este nombre y apellidos.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Enviar confirmación';
+        return;
+      }
       saveDemoLocal(payload);
       showSuccessView(payload, true);
       submitBtn.disabled = false;
@@ -334,6 +445,7 @@
     if (cfg.codigoPaisPorDefecto) {
       whatsappCodigo.value = cfg.codigoPaisPorDefecto;
     }
+    updatePhoneRuleUI();
     refreshCompanionsUI();
     clearError();
     successPanel.classList.add('hidden');
@@ -393,9 +505,17 @@
 
   // Eventos
   hydrateConfig();
+  updatePhoneRuleUI();
   refreshCompanionsUI();
   updateSoundIcon();
   initParticles();
+
+  whatsappCodigo.addEventListener('change', updatePhoneRuleUI);
+  whatsappNumero.addEventListener('input', () => {
+    const rule = PHONE_RULES[whatsappCodigo.value] || PHONE_RULES['+51'];
+    const limpio = whatsappNumero.value.replace(/\D/g, '').slice(0, rule.maxLen);
+    if (whatsappNumero.value !== limpio) whatsappNumero.value = limpio;
+  });
 
   // Cierre del aviso inicial
   function closeNotice() {
